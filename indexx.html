@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMT 5203 — 2D Stress & Strain Rosette Analyzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>EMT 5203: 2D Stress &amp; Strain Rosette Analyzer</h1>
+    <p>Interactive Mohr's Circle, Rotated Stress Element &amp; Plane-Stress Rosette Solver</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="stress-tab">1. 2D Stress Analysis</button>
+    <button class="tab-btn" data-tab="rosette-tab">2. Strain Rosette Analysis</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: 2D STRESS ANALYSIS -->
+    <section id="stress-tab" class="tab-content active">
+      <div class="grid-layout">
+        <div class="card">
+          <h2>Input Stress State</h2>
+          <div class="presets">
+            <span>Validation Presets:</span>
+            <button type="button" id="preset-stress-1">Case 1 (General)</button>
+            <button type="button" id="preset-stress-2">Case 2 (Pure Shear)</button>
+          </div>
+
+          <div class="form-grid">
+            <label>Normal Stress &sigma;<sub>x</sub> (MPa)
+              <input type="number" id="sx" value="80" step="any" />
+            </label>
+            <label>Normal Stress &sigma;<sub>y</sub> (MPa)
+              <input type="number" id="sy" value="-40" step="any" />
+            </label>
+            <label>Shear Stress &tau;<sub>xy</sub> (MPa)
+              <input type="number" id="txy" value="30" step="any" />
+            </label>
+            <label>Plane Angle &theta; (degrees, CCW)
+              <input type="number" id="theta" value="30" step="any" />
+            </label>
+          </div>
+
+          <label class="slider-label">Interactive Rotation (&theta;): <strong id="theta-display">30°</strong>
+            <input type="range" id="theta-slider" min="-180" max="180" value="30" step="0.5" />
+          </label>
+
+          <div class="conventions">
+            <strong>Sign Conventions:</strong> Tension (+), Compression (&minus;). Positive &tau;<sub>xy</sub> acts upward on the +x face (CCW couple on x-faces). Angle &theta; is CCW from +x axis. On Mohr's Circle, +&tau; is plotted downward so 2&theta; rotates CCW.
+          </div>
+
+          <h3>Computed Stress Results</h3>
+          <table class="results-table">
+            <tr><th>Average Normal Stress (&sigma;<sub>avg</sub>)</th><td id="res-savg">—</td></tr>
+            <tr><th>Max Principal Stress (&sigma;<sub>1</sub>)</th><td id="res-s1">—</td></tr>
+            <tr><th>Min Principal Stress (&sigma;<sub>2</sub>)</th><td id="res-s2">—</td></tr>
+            <tr><th>Principal Angle (&theta;<sub>p1</sub>)</th><td id="res-tp1">—</td></tr>
+            <tr><th>Max In-Plane Shear (&tau;<sub>max</sub>)</th><td id="res-tmax">—</td></tr>
+            <tr><th>Max Shear Angle (&theta;<sub>s</sub>)</th><td id="res-ts">—</td></tr>
+            <tr class="highlight"><th>Transformed &sigma;<sub>x'</sub> at &theta;</th><td id="res-sxp">—</td></tr>
+            <tr class="highlight"><th>Transformed &sigma;<sub>y'</sub> at &theta;</th><td id="res-syp">—</td></tr>
+            <tr class="highlight"><th>Transformed &tau;<sub>x'y'</sub> at &theta;</th><td id="res-txyp">—</td></tr>
+          </table>
+        </div>
+
+        <div class="visuals-col">
+          <div class="card">
+            <h2>Interactive Mohr's Circle</h2>
+            <svg id="mohr-svg" viewBox="0 0 460 360" width="100%"></svg>
+          </div>
+          <div class="card">
+            <h2>Rotated Stress Element (&theta; = <span id="elem-angle-label">30°</span>)</h2>
+            <svg id="element-svg" viewBox="0 0 460 300" width="100%"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STRAIN ROSETTE ANALYSIS -->
+    <section id="rosette-tab" class="tab-content">
+      <div class="grid-layout">
+        <div class="card">
+          <h2>Strain Rosette Inputs</h2>
+          <div class="presets">
+            <span>Validation Presets:</span>
+            <button type="button" id="preset-ros-rect">Rectangular (0°/45°/90°)</button>
+            <button type="button" id="preset-ros-delta">Delta (0°/60°/120°)</button>
+          </div>
+
+          <div class="form-grid">
+            <label>Rosette Type
+              <select id="rosette-type">
+                <option value="rectangular">Rectangular (0°, 45°, 90°)</option>
+                <option value="delta">Delta (0°, 60°, 120°)</option>
+              </select>
+            </label>
+            <label>Gauge A Strain &varepsilon;<sub>a</sub> (&mu;&varepsilon;)
+              <input type="number" id="ea" value="400" step="any" />
+            </label>
+            <label>Gauge B Strain &varepsilon;<sub>b</sub> (&mu;&varepsilon;)
+              <input type="number" id="eb" value="200" step="any" />
+            </label>
+            <label>Gauge C Strain &varepsilon;<sub>c</sub> (&mu;&varepsilon;)
+              <input type="number" id="ec" value="-100" step="any" />
+            </label>
+            <label>Young's Modulus E (GPa)
+              <input type="number" id="youngs" value="200" step="any" min="0.001" />
+            </label>
+            <label>Poisson's Ratio &nu;
+              <input type="number" id="poisson" value="0.3" step="0.01" min="-0.99" max="0.499" />
+            </label>
+          </div>
+
+          <div class="conventions">
+            <strong>Assumptions:</strong> Isotropic, homogeneous, linear elastic material under plane stress (&sigma;<sub>z</sub> = 0). Engineering shear strain &gamma;<sub>xy</sub> = 2&varepsilon;<sub>xy</sub>.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Computed Strain &amp; Stress Results</h2>
+          <table class="results-table">
+            <tr><th>Normal Strain &varepsilon;<sub>x</sub></th><td id="res-ex">—</td></tr>
+            <tr><th>Normal Strain &varepsilon;<sub>y</sub></th><td id="res-ey">—</td></tr>
+            <tr><th>Engineering Shear Strain &gamma;<sub>xy</sub></th><td id="res-gxy">—</td></tr>
+            <tr class="highlight"><th>Max Principal Strain &varepsilon;<sub>1</sub></th><td id="res-e1">—</td></tr>
+            <tr class="highlight"><th>Min Principal Strain &varepsilon;<sub>2</sub></th><td id="res-e2">—</td></tr>
+            <tr class="highlight"><th>Principal Strain Angle &theta;<sub>p1</sub></th><td id="res-ep1">—</td></tr>
+            <tr class="highlight-alt"><th>Max Principal Stress &sigma;<sub>1</sub></th><td id="res-rs1">—</td></tr>
+            <tr class="highlight-alt"><th>Min Principal Stress &sigma;<sub>2</sub></th><td id="res-rs2">—</td></tr>
+            <tr class="highlight-alt"><th>Max In-Plane Shear Stress &tau;<sub>max</sub></th><td id="res-rtmax">—</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
