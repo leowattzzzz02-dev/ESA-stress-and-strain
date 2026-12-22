@@ -2,7 +2,7 @@
 
 An interactive, browser-based engineering tool for **two-dimensional plane stress transformation** and **strain rosette analysis** developed for **EMT 5203: Experimental Stress Analysis** (BSc Mechatronic Engineering).
 
-🔗 **Live Application:** [https://github.io](https://github.io)
+🔗 **Live Application:** https://leowattzzzz02-dev.github.io/ESA-stress-and-strain/
 
 ---
 
